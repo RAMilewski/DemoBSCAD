@@ -1,7 +1,10 @@
 # Recovery: demo overlay scaling work (session of 2026-11-26)
 
-All code changes from this session were **reverted** after this folder was made.
-This folder holds everything needed to pick the work back up.
+**Status (2026-11-30): done.** The three-band patch below is committed to BelfrySCAD as
+`9494e11` (`@super: keep the overlay's toolbar and status-bar rows at their height`), pushed to
+`main` of RAMilewski/BelfrySCAD. The `@view all` question was settled with option 1 (a taller
+window): `Demo-900/RtC_Key.demo` runs the unchanged 1080p overlays at 1728x981 on the MacBook.
+This folder is kept as the record of how it was worked out.
 
 ## The problem
 
@@ -27,10 +30,10 @@ keep a fixed height.
   left edge to the red line (x = 900 * W/1920) and use Cmd+/Cmd- until the editor's
   wrap line sits just left of the red line.
 
-## What was implemented (now reverted): three-band drawing
+## What was implemented (committed as `9494e11`): three-band drawing
 
-`code/three_band_overlay.patch` (apply from the `BelfrySCAD/` repo root with
-`git apply "../Demo Sandbox/recovery/code/three_band_overlay.patch"`):
+`code/three_band_overlay.patch` is the change as committed, minus the `docs/editor.md` line
+(no need to apply it any more; it's kept for reference):
 
 - `paintEvent` draws the image in three horizontal slices: the top `T` rows
   at height `T`, the bottom `B` rows at height `B`, the rows between stretched to
@@ -44,14 +47,11 @@ keep a fixed height.
   have content in every band row, and must keep covering the toolbars and status bar.
 
 Full files: `code/demo_player.py.MODIFIED`, `code/test_demo_player.py.MODIFIED`.
-`code/demo_player.py.ORIGINAL` is the file the patch applies to.
+`code/demo_player.py.ORIGINAL` is the file before the patch.
 
-**The patch applies to commit `5ccc05e`** (`@editfontsize` and `@viewport` committed,
-upstream merged). It was rebuilt on 2026-11-28, each time a new directive was committed, because
-every one of those changes added tests to the end of `tests/test_demo_player.py`. With
-it applied, all 55 demo player tests pass. If `main` moves again, check with `git apply --check`
-first. Expect a conflict in the test file, or in the `demo_player.py` import lines
-(the patch adds `QRect`, `QMainWindow` and `QToolBar`). Keep both sides.
+Before it was committed, the patch was rebuilt on 2026-11-28 to apply on top of `5ccc05e`
+(`@editfontsize` and `@viewport`), and it applied cleanly to `e2fe66b` when it was committed on 2026-11-30.
+All 55 demo player tests passed.
 
 ## Results (screenshots/)
 
@@ -65,7 +65,7 @@ about 21 pt just under the toolbars; below it too low, by up to about 9 pt near 
 The origin arrow is at about y = 830, so it barely changes; overlays near the top of the panes
 gain the most.
 
-## The open question you were thinking about: the @view all mismatch
+## The @view all mismatch (settled: option 1, a taller window)
 
 At 1280x720, width scales by 0.667 but the panes' height by 0.636 (the fixed 91 pt
 don't shrink). `@view all` fits the model by height, so the model shrinks by 0.636
@@ -73,11 +73,22 @@ while overlay x positions scale by 0.667. Features in the 3D view land about 5% 
 to the viewport centre than the overlay expects: about 11 pt for the origin arrow
 (about 11 pixels in a 1280x720 video, about 22 Retina pixels on screen).
 
-Options:
-1. **Taller window (recommended, no code):** H = 91 + 989 * W/1920, so both
+Options (option 1 was chosen; see the size table below):
+1. **Taller window (chosen, no further code):** H = 91 + 989 * W/1920, so both
    factors match: 1280x750, 1600x915. Crop or letterbox the recording to 16:9.
 2. Zoom the viewport about 1.048x after `@view all`: fixes horizontal positions, but the model ends up about 5% too tall.
 3. Accept it: about 11 pt at 720p, 0 at 1080p.
+
+Sizes that follow the rule (whole-number `@viewport left` and `@editfontsize` when W is a multiple of 64;
+`@editfontsize` here is 30 x W/1920, matching the RtC demos' 30 at 1080p):
+
+| `@mainwin size` | `@viewport left` | `@editfontsize` | points above 16:9 |
+|---|---|---|---|
+| 1600 915 | 750 | 25 | 15 |
+| 1664 948 | 780 | 26 | 12 |
+| 1728 981 | 810 | 27 | 9 (used for the MacBook, 1800x1169 pt screen) |
+| 1792 1014 | 840 | 28 | 6 |
+| 1920 1080 | 900 | 30 | 0 |
 
 A follow-up question: could resizing the viewport fix it, independently of the red line? Only
 partly. `@view all` sizes the model by the viewport's **height** (the field of view is
@@ -175,4 +186,5 @@ All three use a temporary copy of your settings and never save the layout.
 - `session_transcript.md`: readable (long tool outputs truncated).
 - `session_transcript_raw.jsonl`: the complete raw session log.
 
-To resume in a new session: "Read `Demo Sandbox/recovery/README.md` and pick up where we left off."
+Paths above that say `Demo Sandbox` now mean `DemoBSCAD/Demo-1080p` (the overlays and demos) or
+`DemoBSCAD/recovery` (this folder).
