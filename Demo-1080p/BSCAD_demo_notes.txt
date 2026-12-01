@@ -22,3 +22,16 @@ ffmpeg -i "demo.mov" \
   -movflags +faststart \
   out.mp4
   
+
+
+Window sizes where the 1920x1080 @super overlays line up unchanged
+(needs BelfrySCAD with the three-band @super, commit 9494e11).
+Rule: H = 91 + 989*W/1920,  @viewport left = 900*W/1920,  @editfontsize = 30*W/1920
+W a multiple of 64 gives whole-number values.
+
+@mainwin size   @viewport left   @editfontsize   points above 16:9
+1600 915        750              25              15
+1664 948        780              26              12
+1728 981        810              27               9   (MacBook, Demo-900)
+1792 1014       840              28               6
+1920 1080       900              30               0
