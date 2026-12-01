@@ -5,6 +5,7 @@
 @mainwin position 30 60
 @viewport left 810
 @editfontsize 27
+@projection ortho
 @view center
 @view iso
 @super on RtC/Blue.png 
